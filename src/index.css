@@ -1,0 +1,214 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    font-family: 'Inter', ui-sans-serif, system-ui, -apple-system, sans-serif;
+  }
+
+  body {
+    @apply bg-[#F7F8FC] text-slate-900 transition-colors duration-200 dark:bg-[#0B0F1A] dark:text-slate-100;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: 'Plus Jakarta Sans', 'Inter', ui-sans-serif, system-ui, sans-serif;
+  }
+
+  :focus-visible {
+    outline: 2px solid #4f46e5;
+    outline-offset: 2px;
+  }
+}
+
+@layer utilities {
+  .perspective-1200 {
+    perspective: 1200px;
+  }
+
+  .preserve-3d {
+    transform-style: preserve-3d;
+  }
+
+  .backface-hidden {
+    backface-visibility: hidden;
+  }
+
+  .hero-mesh {
+    background-image:
+      radial-gradient(circle at 12% 18%, rgba(79, 70, 229, 0.14), transparent 42%),
+      radial-gradient(circle at 86% 22%, rgba(16, 185, 129, 0.11), transparent 38%),
+      radial-gradient(circle at 72% 82%, rgba(249, 115, 22, 0.08), transparent 42%),
+      linear-gradient(180deg, #f8fafc 0%, #ffffff 55%, #f7f8fc 100%);
+  }
+
+  .dark .hero-mesh {
+    background-image:
+      radial-gradient(circle at 14% 20%, rgba(99, 102, 241, 0.24), transparent 44%),
+      radial-gradient(circle at 84% 24%, rgba(16, 185, 129, 0.16), transparent 40%),
+      radial-gradient(circle at 72% 82%, rgba(249, 115, 22, 0.1), transparent 42%),
+      linear-gradient(180deg, #0b0f1a 0%, #101626 55%, #0b0f1a 100%);
+  }
+
+  .dot-grid {
+    background-image: radial-gradient(rgba(15, 23, 42, 0.07) 1px, transparent 1px);
+    background-size: 22px 22px;
+  }
+
+  .dark .dot-grid {
+    background-image: radial-gradient(rgba(148, 163, 184, 0.11) 1px, transparent 1px);
+  }
+
+  .glass-nav {
+    background: rgba(255, 255, 255, 0.8);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+  }
+
+  .dark .glass-nav {
+    background: rgba(11, 15, 26, 0.82);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+  }
+
+  .glass-card {
+    background: rgba(255, 255, 255, 0.88);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+  }
+
+  .dark .glass-card {
+    background: rgba(17, 24, 39, 0.78);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+  }
+
+  .iso-grid {
+    background-image:
+      linear-gradient(to right, rgba(79, 70, 229, 0.12) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(79, 70, 229, 0.12) 1px, transparent 1px);
+    background-size: 32px 32px;
+  }
+
+  .dark .iso-grid {
+    background-image:
+      linear-gradient(to right, rgba(129, 140, 248, 0.18) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(129, 140, 248, 0.18) 1px, transparent 1px);
+  }
+
+  .id-holo {
+    background: linear-gradient(
+      125deg,
+      rgba(255, 255, 255, 0.96) 0%,
+      rgba(224, 231, 255, 0.94) 35%,
+      rgba(209, 250, 229, 0.9) 62%,
+      rgba(255, 255, 255, 0.98) 100%
+    );
+  }
+
+  .dark .id-holo {
+    background: linear-gradient(
+      125deg,
+      rgba(30, 41, 59, 0.95) 0%,
+      rgba(49, 46, 129, 0.88) 42%,
+      rgba(6, 78, 59, 0.78) 72%,
+      rgba(15, 23, 42, 0.96) 100%
+    );
+  }
+}
+
+/* Smooth custom scrollbar */
+::-webkit-scrollbar {
+  width: 9px;
+  height: 9px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #cbd5e1;
+  border-radius: 9999px;
+  border: 2px solid transparent;
+  background-clip: content-box;
+}
+
+.dark ::-webkit-scrollbar-thumb {
+  background: #334155;
+  border: 2px solid transparent;
+  background-clip: content-box;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #94a3b8;
+  background-clip: content-box;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .animate-float-slow,
+  .animate-float-med,
+  .animate-float-fast,
+  .animate-pulse-soft,
+  .animate-slide-up,
+  .animate-fade-in {
+    animation: none !important;
+  }
+
+  .tilt-card-inner {
+    transform: none !important;
+    transition: none !important;
+  }
+}
+
+/* Skip-to-content link */
+.skip-link {
+  position: absolute;
+  top: -48px;
+  left: 16px;
+  z-index: 100;
+  background: #0f172a;
+  color: #ffffff;
+  padding: 8px 14px;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 600;
+  transition: top 0.15s ease;
+}
+
+.skip-link:focus {
+  top: 12px;
+}
+
+/* Print-only layout for QR Code Noticeboard Posters */
+@media print {
+  body * {
+    visibility: hidden !important;
+  }
+  #qr-poster-print-area,
+  #qr-poster-print-area * {
+    visibility: visible !important;
+  }
+  #qr-poster-print-area {
+    position: fixed !important;
+    inset: 0 !important;
+    width: 100% !important;
+    margin: 0 !important;
+    padding: 24px !important;
+    background: #ffffff !important;
+    color: #0f172a !important;
+    box-shadow: none !important;
+    border: none !important;
+  }
+  .no-print {
+    display: none !important;
+  }
+}
