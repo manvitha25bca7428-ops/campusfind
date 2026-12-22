@@ -1,6 +1,7 @@
+import { useState } from 'react';
 import { MotionConfig } from 'framer-motion';
 import { AppProvider, useApp } from './context/AppContext';
-import { Navbar } from './components/layout/Navbar';
+import { SidebarDock } from './components/layout/SidebarDock';
 import { Footer } from './components/layout/Footer';
 import { MobileBottomNav } from './components/layout/MobileBottomNav';
 import { ToastContainer } from './components/ui/ToastContainer';
@@ -60,15 +61,47 @@ function AppRoutes() {
 }
 
 export function App() {
+  const [sidebarCollapsed, setSidebarCollapsed] = useState<boolean>(() => {
+    try {
+      return window.localStorage.getItem('campusfind_dock_collapsed') === '1';
+    } catch {
+      return false;
+    }
+  });
+
+  const handleToggleSidebar = () => {
+    setSidebarCollapsed((prev) => {
+      const next = !prev;
+      try {
+        window.localStorage.setItem('campusfind_dock_collapsed', next ? '1' : '0');
+      } catch {
+        // ignore
+      }
+      return next;
+    });
+  };
+
   return (
     <MotionConfig reducedMotion="user">
       <AppProvider>
-        <div className="flex min-h-screen flex-col bg-[#F7F8FC] pb-16 text-slate-900 transition-colors duration-200 md:pb-0 dark:bg-[#0B0F1A] dark:text-slate-100">
-          <Navbar />
-          <main id="main-content" className="flex-1">
-            <AppRoutes />
-          </main>
-          <Footer />
+        <div className="min-h-screen bg-[#F7F8FC] text-slate-900 transition-colors duration-200 dark:bg-[#0B0F1A] dark:text-slate-100">
+          <a href="#main-content" className="skip-link">
+            Skip to main content
+          </a>
+          <SidebarDock
+            collapsed={sidebarCollapsed}
+            onToggleCollapse={handleToggleSidebar}
+          />
+          <div
+            className={`flex min-h-screen flex-col pb-16 transition-[padding] duration-200 ease-out md:pb-0 ${
+              sidebarCollapsed ? 'md:pl-[76px]' : 'md:pl-[236px]'
+            }`}
+          >
+            <main id="main-content" className="flex-1">
+              <AppRoutes />
+            </main>
+            <Footer />
+          </div>
           <MobileBottomNav />
           <ToastContainer />
           <CommandPalette />
