@@ -5,7 +5,7 @@ import {
   Compass,
   LayoutDashboard,
   LogOut,
-  Menu,
+  MapPin,
   Moon,
   Plus,
   Search,
@@ -15,7 +15,6 @@ import {
   X,
 } from 'lucide-react';
 import { useApp } from '../../context/AppContext';
-import { DEMO_BANNER_TEXT } from '../../data/constants';
 import { formatRelativeDate } from '../../utils/date';
 
 export function Navbar() {
@@ -35,14 +34,19 @@ export function Navbar() {
     markAllNotificationsRead,
   } = useApp();
 
-  const [mobileOpen, setMobileOpen] = useState(false);
   const [notifOpen, setNotifOpen] = useState(false);
+  const [userMenuOpen, setUserMenuOpen] = useState(false);
+  const [showDemoTip, setShowDemoTip] = useState(true);
   const notifRef = useRef<HTMLDivElement>(null);
+  const userRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const onDocClick = (e: MouseEvent) => {
       if (notifRef.current && !notifRef.current.contains(e.target as Node)) {
         setNotifOpen(false);
+      }
+      if (userRef.current && !userRef.current.contains(e.target as Node)) {
+        setUserMenuOpen(false);
       }
     };
     document.addEventListener('mousedown', onDocClick);
@@ -50,13 +54,13 @@ export function Navbar() {
   }, []);
 
   const go = (path: string) => {
-    setMobileOpen(false);
     setNotifOpen(false);
+    setUserMenuOpen(false);
     navigate(path);
   };
 
   const navLinkClass = (active: boolean) =>
-    `inline-flex items-center gap-1.5 rounded-xl px-3 py-2 text-sm font-medium transition ${
+    `inline-flex items-center gap-1.5 rounded-full px-3.5 py-2 text-sm font-medium transition ${
       active
         ? 'bg-indigo-50 text-indigo-700 dark:bg-indigo-950/70 dark:text-indigo-300'
         : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-slate-800/70 dark:hover:text-white'
@@ -68,20 +72,38 @@ export function Navbar() {
         Skip to main content
       </a>
 
-      {/* Subtle transparent demo storage notice */}
-      <div className="border-b border-indigo-900/20 bg-slate-950 px-4 py-1.5 text-center text-[11px] font-medium text-indigo-100 dark:border-slate-800 dark:bg-black/80">
-        <span className="inline-flex items-center gap-2">
-          <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" aria-hidden="true" />
-          {DEMO_BANNER_TEXT}
-        </span>
-      </div>
+      {/* Soft, dismissible Demo Notice */}
+      <AnimatePresence>
+        {showDemoTip && (
+          <motion.div
+            initial={{ height: 'auto', opacity: 1 }}
+            exit={{ height: 0, opacity: 0 }}
+            className="overflow-hidden border-b border-indigo-100 bg-indigo-50/90 text-indigo-900 dark:border-indigo-900/50 dark:bg-indigo-950/70 dark:text-indigo-200"
+          >
+            <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-1.5 text-[11px] sm:px-6 lg:px-8">
+              <span className="inline-flex items-center gap-2 font-medium">
+                <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" aria-hidden="true" />
+                Demo mode — everything saves privately in your browser (no real emails sent).
+              </span>
+              <button
+                type="button"
+                onClick={() => setShowDemoTip(false)}
+                aria-label="Dismiss demo notice"
+                className="rounded-md p-0.5 text-indigo-600 hover:bg-indigo-100 dark:text-indigo-300 dark:hover:bg-indigo-900/60"
+              >
+                <X className="h-3.5 w-3.5" />
+              </button>
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
 
-      {/* Main Glassmorphic Nav */}
+      {/* Clean, Airy Main Nav */}
       <nav
         aria-label="Primary navigation"
-        className="glass-nav border-b border-slate-200/80 shadow-soft dark:border-slate-800/80"
+        className="glass-nav border-b border-slate-200/70 dark:border-slate-800/70"
       >
-        <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-3 px-4 sm:px-6 lg:px-8">
+        <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
           {/* Brand */}
           <button
             type="button"
@@ -89,55 +111,47 @@ export function Navbar() {
             className="flex shrink-0 items-center gap-2.5 rounded-xl text-left transition hover:opacity-90"
             aria-label="CampusFind Home"
           >
-            <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-indigo-600 to-blue-600 text-white shadow-md shadow-indigo-500/20">
+            <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-indigo-600 to-blue-600 text-white shadow-sm">
               <Compass className="h-5 w-5" aria-hidden="true" />
             </span>
-            <span className="leading-tight">
-              <span className="block font-display text-lg font-extrabold tracking-tight text-slate-900 dark:text-white">
-                Campus<span className="text-indigo-600 dark:text-indigo-400">Find</span>
-              </span>
-              <span className="hidden text-[10px] font-semibold uppercase tracking-wider text-slate-500 sm:block dark:text-slate-400">
-                Lost &amp; Found
-              </span>
+            <span className="font-display text-lg font-extrabold tracking-tight text-slate-900 dark:text-white">
+              Campus<span className="text-indigo-600 dark:text-indigo-400">Find</span>
             </span>
           </button>
 
-          {/* Desktop Navigation */}
-          <div className="hidden items-center gap-0.5 lg:flex">
+          {/* Calm Desktop Nav Links */}
+          <div className="hidden items-center gap-1 md:flex">
             <button type="button" onClick={() => go('/')} className={navLinkClass(route.page === 'home')}>
               Home
             </button>
-            <button type="button" onClick={() => go('/browse')} className={navLinkClass(route.page === 'browse')}>
+            <button
+              type="button"
+              onClick={() => go('/browse')}
+              className={navLinkClass(route.page === 'browse' && route.initialView !== 'map')}
+            >
               Browse
+            </button>
+            <button
+              type="button"
+              onClick={() => go('/browse?view=map')}
+              className={navLinkClass(route.page === 'browse' && route.initialView === 'map')}
+            >
+              <MapPin className="h-3.5 w-3.5" aria-hidden="true" />
+              Map
             </button>
             <button type="button" onClick={() => go('/safety')} className={navLinkClass(route.page === 'safety')}>
               Safety
             </button>
-            {currentUser && (
-              <button
-                type="button"
-                onClick={() => go('/dashboard')}
-                className={navLinkClass(route.page === 'dashboard')}
-              >
-                <LayoutDashboard className="h-4 w-4" aria-hidden="true" />
-                Dashboard
-                {unreadIncomingClaimsCount > 0 && (
-                  <span className="ml-0.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-lost-600 px-1.5 text-[11px] font-bold text-white">
-                    {unreadIncomingClaimsCount}
-                  </span>
-                )}
-              </button>
-            )}
             {currentUser?.role === 'admin' && (
               <button
                 type="button"
                 onClick={() => go('/admin')}
                 className={navLinkClass(route.page === 'admin')}
               >
-                <ShieldAlert className="h-4 w-4" aria-hidden="true" />
-                Moderation
+                <ShieldAlert className="h-3.5 w-3.5" aria-hidden="true" />
+                Moderate
                 {openReportsCount > 0 && (
-                  <span className="ml-0.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-rose-600 px-1.5 text-[11px] font-bold text-white">
+                  <span className="ml-0.5 flex h-4.5 min-w-4.5 items-center justify-center rounded-full bg-rose-600 px-1 text-[10px] font-bold text-white">
                     {openReportsCount}
                   </span>
                 )}
@@ -145,20 +159,17 @@ export function Navbar() {
             )}
           </div>
 
-          {/* Right Controls */}
+          {/* Right Controls — uncluttered */}
           <div className="flex items-center gap-2">
-            {/* Quick Search Cmd+K Trigger */}
+            {/* Search icon button */}
             <button
               type="button"
               onClick={() => setCommandPaletteOpen(true)}
               aria-label="Open quick search"
-              className="hidden items-center gap-2 rounded-xl border border-slate-200 bg-slate-50/90 px-3 py-1.5 text-xs font-medium text-slate-500 transition hover:border-slate-300 hover:bg-white hover:text-slate-800 sm:inline-flex dark:border-slate-700/80 dark:bg-slate-800/70 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-slate-200"
+              title="Quick search (⌘K)"
+              className="flex h-9 w-9 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-600 transition hover:bg-slate-100 hover:text-slate-900 dark:border-slate-700 dark:bg-slate-800/80 dark:text-slate-300 dark:hover:bg-slate-700"
             >
-              <Search className="h-3.5 w-3.5" aria-hidden="true" />
-              <span className="hidden xl:inline">Search...</span>
-              <kbd className="rounded border border-slate-200 bg-white px-1.5 py-0.5 text-[10px] font-semibold text-slate-500 dark:border-slate-600 dark:bg-slate-900 dark:text-slate-400">
-                ⌘K
-              </kbd>
+              <Search className="h-4 w-4" />
             </button>
 
             {/* Light / Dark Mode Toggle */}
@@ -167,24 +178,27 @@ export function Navbar() {
               onClick={toggleTheme}
               aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
               title={theme === 'dark' ? 'Light mode' : 'Dark mode'}
-              className="flex h-9 w-9 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-600 transition hover:bg-slate-100 hover:text-slate-900 dark:border-slate-700/80 dark:bg-slate-800/80 dark:text-amber-300 dark:hover:bg-slate-700"
+              className="flex h-9 w-9 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-600 transition hover:bg-slate-100 hover:text-slate-900 dark:border-slate-700 dark:bg-slate-800/80 dark:text-amber-300 dark:hover:bg-slate-700"
             >
               {theme === 'dark' ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
             </button>
 
-            {/* Notification Bell (when signed in) */}
+            {/* Notification Bell */}
             {currentUser && (
               <div ref={notifRef} className="relative">
                 <button
                   type="button"
-                  onClick={() => setNotifOpen((prev) => !prev)}
+                  onClick={() => {
+                    setNotifOpen((prev) => !prev);
+                    setUserMenuOpen(false);
+                  }}
                   aria-label={`Notifications (${unreadNotificationsCount} unread)`}
                   aria-expanded={notifOpen}
-                  className="relative flex h-9 w-9 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-600 transition hover:bg-slate-100 hover:text-slate-900 dark:border-slate-700/80 dark:bg-slate-800/80 dark:text-slate-300 dark:hover:bg-slate-700"
+                  className="relative flex h-9 w-9 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-600 transition hover:bg-slate-100 hover:text-slate-900 dark:border-slate-700 dark:bg-slate-800/80 dark:text-slate-300 dark:hover:bg-slate-700"
                 >
                   <Bell className="h-4 w-4" />
                   {unreadNotificationsCount > 0 && (
-                    <span className="absolute -right-1 -top-1 flex h-4.5 min-w-4.5 items-center justify-center rounded-full bg-rose-600 px-1 text-[10px] font-bold text-white ring-2 ring-white dark:ring-slate-900">
+                    <span className="absolute -right-0.5 -top-0.5 flex h-4.5 min-w-4.5 items-center justify-center rounded-full bg-rose-600 px-1 text-[10px] font-bold text-white ring-2 ring-white dark:ring-slate-900">
                       {unreadNotificationsCount}
                     </span>
                   )}
@@ -216,10 +230,10 @@ export function Navbar() {
                       <div className="max-h-72 overflow-y-auto divide-y divide-slate-100 dark:divide-slate-800">
                         {myNotifications.length === 0 ? (
                           <p className="px-4 py-8 text-center text-xs text-slate-500 dark:text-slate-400">
-                            No notifications yet.
+                            You&apos;re all caught up!
                           </p>
                         ) : (
-                          myNotifications.slice(0, 6).map((n) => (
+                          myNotifications.slice(0, 5).map((n) => (
                             <button
                               key={n.id}
                               type="button"
@@ -236,9 +250,7 @@ export function Navbar() {
                                 <p className="text-xs font-bold text-slate-900 dark:text-slate-100">
                                   {n.title}
                                 </p>
-                                {!n.read && (
-                                  <span className="mt-1 h-2 w-2 shrink-0 rounded-full bg-indigo-600" />
-                                )}
+                                {!n.read && <span className="mt-1 h-2 w-2 shrink-0 rounded-full bg-indigo-600" />}
                               </div>
                               <p className="mt-0.5 text-[11px] leading-relaxed text-slate-600 dark:text-slate-400">
                                 {n.body}
@@ -253,9 +265,9 @@ export function Navbar() {
                       <button
                         type="button"
                         onClick={() => go('/dashboard?tab=notifications')}
-                        className="block w-full border-t border-slate-100 bg-slate-50 py-2.5 text-center text-xs font-semibold text-indigo-700 hover:bg-slate-100 dark:border-slate-800 dark:bg-slate-950/60 dark:text-indigo-400 dark:hover:bg-slate-800"
+                        className="block w-full border-t border-slate-100 bg-slate-50 py-2.5 text-center text-xs font-semibold text-indigo-700 hover:bg-slate-100 dark:border-slate-800 dark:bg-slate-950/60 dark:text-indigo-400"
                       >
-                        View all in Dashboard
+                        See all updates
                       </button>
                     </motion.div>
                   )}
@@ -263,187 +275,113 @@ export function Navbar() {
               </div>
             )}
 
-            {/* Desktop Post + Auth */}
-            <div className="hidden items-center gap-2 md:flex">
-              <button
-                type="button"
-                onClick={() => go('/create?type=lost')}
-                className="inline-flex items-center gap-1.5 rounded-xl bg-indigo-600 px-3.5 py-2 text-sm font-semibold text-white shadow-sm shadow-indigo-500/20 transition hover:bg-indigo-700"
-              >
-                <Plus className="h-4 w-4" aria-hidden="true" />
-                Post
-              </button>
-
-              {currentUser ? (
-                <div className="flex items-center gap-2 rounded-xl border border-slate-200 bg-white pl-2.5 pr-1 py-1 dark:border-slate-700/80 dark:bg-slate-800/80">
-                  <button
-                    type="button"
-                    onClick={() => go('/dashboard')}
-                    className="flex items-center gap-2 text-left"
-                    title="Open user dashboard"
-                  >
-                    <span className="flex h-7 w-7 items-center justify-center rounded-full bg-indigo-100 text-xs font-bold text-indigo-700 dark:bg-indigo-900/70 dark:text-indigo-300">
-                      {currentUser.displayName.charAt(0).toUpperCase()}
-                    </span>
-                    <span className="hidden leading-tight xl:block">
-                      <span className="block text-xs font-semibold text-slate-900 dark:text-white">
-                        {currentUser.displayName}
-                      </span>
-                      <span className="block text-[10px] capitalize text-slate-500 dark:text-slate-400">
-                        {currentUser.role === 'admin' ? 'Moderator' : currentUser.role}
-                      </span>
-                    </span>
-                  </button>
-                  <button
-                    type="button"
-                    onClick={signOut}
-                    aria-label="Sign out"
-                    title="Sign out"
-                    className="rounded-lg p-1.5 text-slate-400 transition hover:bg-slate-100 hover:text-slate-700 dark:hover:bg-slate-700 dark:hover:text-white"
-                  >
-                    <LogOut className="h-4 w-4" />
-                  </button>
-                </div>
-              ) : (
-                <button
-                  type="button"
-                  onClick={() => go('/auth')}
-                  className="inline-flex items-center gap-1.5 rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm font-semibold text-slate-700 transition hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
-                >
-                  <UserCircle2 className="h-4 w-4" aria-hidden="true" />
-                  Sign In
-                </button>
-              )}
-            </div>
-
-            {/* Mobile Drawer Trigger */}
+            {/* Primary Post Button (desktop) */}
             <button
               type="button"
-              onClick={() => setMobileOpen((prev) => !prev)}
-              aria-label={mobileOpen ? 'Close navigation menu' : 'Open navigation menu'}
-              aria-expanded={mobileOpen}
-              className="inline-flex items-center justify-center rounded-xl border border-slate-200 bg-white p-2 text-slate-700 lg:hidden dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
+              onClick={() => go('/create?type=lost')}
+              className="hidden items-center gap-1.5 rounded-full bg-indigo-600 px-4 py-2 text-sm font-semibold text-white shadow-sm shadow-indigo-500/20 transition hover:bg-indigo-700 md:inline-flex"
             >
-              {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+              <Plus className="h-4 w-4" aria-hidden="true" />
+              Post Item
             </button>
-          </div>
-        </div>
 
-        {/* Mobile Drawer */}
-        <AnimatePresence>
-          {mobileOpen && (
-            <motion.div
-              initial={{ opacity: 0, height: 0 }}
-              animate={{ opacity: 1, height: 'auto' }}
-              exit={{ opacity: 0, height: 0 }}
-              className="overflow-hidden border-t border-slate-200 bg-white px-4 shadow-lg lg:hidden dark:border-slate-800 dark:bg-slate-900"
-            >
-              <div className="flex flex-col gap-1 py-3">
+            {/* User Avatar Dropdown OR Sign In */}
+            {currentUser ? (
+              <div ref={userRef} className="relative">
                 <button
                   type="button"
                   onClick={() => {
-                    setMobileOpen(false);
-                    setCommandPaletteOpen(true);
+                    setUserMenuOpen((prev) => !prev);
+                    setNotifOpen(false);
                   }}
-                  className="mb-1 flex items-center gap-2 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-500 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300"
+                  aria-label="Open account menu"
+                  aria-expanded={userMenuOpen}
+                  className="relative flex h-9 w-9 items-center justify-center rounded-full bg-gradient-to-br from-indigo-600 to-blue-600 text-xs font-bold text-white shadow-sm transition hover:opacity-95"
                 >
-                  <Search className="h-4 w-4" />
-                  Quick search (⌘K)
+                  {currentUser.displayName.charAt(0).toUpperCase()}
+                  {unreadIncomingClaimsCount > 0 && (
+                    <span className="absolute -bottom-0.5 -right-0.5 h-3 w-3 rounded-full bg-lost-500 ring-2 ring-white dark:ring-slate-900" />
+                  )}
                 </button>
-                <button type="button" onClick={() => go('/')} className={navLinkClass(route.page === 'home')}>
-                  Home
-                </button>
-                <button type="button" onClick={() => go('/browse')} className={navLinkClass(route.page === 'browse')}>
-                  Browse Listings
-                </button>
-                <button type="button" onClick={() => go('/browse?view=map')} className={navLinkClass(false)}>
-                  Campus Zone Map
-                </button>
-                <button type="button" onClick={() => go('/safety')} className={navLinkClass(route.page === 'safety')}>
-                  Safety &amp; Privacy
-                </button>
-                {currentUser && (
-                  <button
-                    type="button"
-                    onClick={() => go('/dashboard')}
-                    className={navLinkClass(route.page === 'dashboard')}
-                  >
-                    Dashboard
-                    {unreadIncomingClaimsCount > 0 && (
-                      <span className="ml-auto rounded-full bg-lost-600 px-2 py-0.5 text-[11px] font-bold text-white">
-                        {unreadIncomingClaimsCount}
-                      </span>
-                    )}
-                  </button>
-                )}
-                {currentUser?.role === 'admin' && (
-                  <button
-                    type="button"
-                    onClick={() => go('/admin')}
-                    className={navLinkClass(route.page === 'admin')}
-                  >
-                    Moderation Panel
-                    {openReportsCount > 0 && (
-                      <span className="ml-auto rounded-full bg-rose-600 px-2 py-0.5 text-[11px] font-bold text-white">
-                        {openReportsCount}
-                      </span>
-                    )}
-                  </button>
-                )}
-              </div>
 
-              <div className="flex flex-col gap-2 border-t border-slate-100 pb-5 pt-4 dark:border-slate-800">
-                <button
-                  type="button"
-                  onClick={() => go('/create?type=lost')}
-                  className="flex w-full items-center justify-center gap-1.5 rounded-xl bg-lost-600 px-4 py-2.5 text-sm font-semibold text-white"
-                >
-                  <Plus className="h-4 w-4" />
-                  Report a Lost Item
-                </button>
-                <button
-                  type="button"
-                  onClick={() => go('/create?type=found')}
-                  className="flex w-full items-center justify-center gap-1.5 rounded-xl bg-found-600 px-4 py-2.5 text-sm font-semibold text-white"
-                >
-                  <Plus className="h-4 w-4" />
-                  I Found an Item
-                </button>
-                {currentUser ? (
-                  <div className="mt-1 flex items-center justify-between rounded-xl bg-slate-50 px-3.5 py-2.5 dark:bg-slate-800">
-                    <div>
-                      <p className="text-sm font-semibold text-slate-900 dark:text-white">
-                        {currentUser.displayName}
-                      </p>
-                      <p className="text-xs capitalize text-slate-500 dark:text-slate-400">
-                        {currentUser.role === 'admin' ? 'Campus Moderator' : currentUser.role}
-                      </p>
-                    </div>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setMobileOpen(false);
-                        signOut();
-                      }}
-                      className="rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 dark:border-slate-600 dark:bg-slate-700 dark:text-slate-200"
+                <AnimatePresence>
+                  {userMenuOpen && (
+                    <motion.div
+                      initial={{ opacity: 0, y: 8, scale: 0.96 }}
+                      animate={{ opacity: 1, y: 0, scale: 1 }}
+                      exit={{ opacity: 0, y: 6, scale: 0.96 }}
+                      transition={{ duration: 0.15 }}
+                      className="absolute right-0 mt-2 w-56 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl dark:border-slate-700 dark:bg-slate-900"
                     >
-                      Sign Out
-                    </button>
-                  </div>
-                ) : (
-                  <button
-                    type="button"
-                    onClick={() => go('/auth')}
-                    className="flex w-full items-center justify-center gap-1.5 rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
-                  >
-                    <UserCircle2 className="h-4 w-4" />
-                    Sign In / Sign Up
-                  </button>
-                )}
+                      <div className="border-b border-slate-100 px-4 py-3 dark:border-slate-800">
+                        <p className="text-sm font-bold text-slate-900 dark:text-white">
+                          {currentUser.displayName}
+                        </p>
+                        <p className="text-xs capitalize text-slate-500 dark:text-slate-400">
+                          {currentUser.role === 'admin' ? 'Campus Moderator' : currentUser.role}
+                        </p>
+                      </div>
+                      <div className="p-1.5">
+                        <button
+                          type="button"
+                          onClick={() => go('/dashboard')}
+                          className="flex w-full items-center justify-between rounded-xl px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-slate-800"
+                        >
+                          <span className="inline-flex items-center gap-2">
+                            <LayoutDashboard className="h-4 w-4 text-slate-400" />
+                            My Dashboard
+                          </span>
+                          {unreadIncomingClaimsCount > 0 && (
+                            <span className="rounded-full bg-lost-100 px-2 py-0.5 text-[10px] font-bold text-lost-700 dark:bg-lost-950 dark:text-lost-300">
+                              {unreadIncomingClaimsCount}
+                            </span>
+                          )}
+                        </button>
+                        {currentUser.role === 'admin' && (
+                          <button
+                            type="button"
+                            onClick={() => go('/admin')}
+                            className="flex w-full items-center justify-between rounded-xl px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-slate-800"
+                          >
+                            <span className="inline-flex items-center gap-2">
+                              <ShieldAlert className="h-4 w-4 text-rose-500" />
+                              Moderation
+                            </span>
+                            {openReportsCount > 0 && (
+                              <span className="rounded-full bg-rose-100 px-2 py-0.5 text-[10px] font-bold text-rose-700">
+                                {openReportsCount}
+                              </span>
+                            )}
+                          </button>
+                        )}
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setUserMenuOpen(false);
+                            signOut();
+                          }}
+                          className="mt-1 flex w-full items-center gap-2 rounded-xl border-t border-slate-100 px-3 py-2 text-sm font-medium text-rose-600 hover:bg-rose-50 dark:border-slate-800 dark:text-rose-400 dark:hover:bg-rose-950/40"
+                        >
+                          <LogOut className="h-4 w-4" />
+                          Sign Out
+                        </button>
+                      </div>
+                    </motion.div>
+                  )}
+                </AnimatePresence>
               </div>
-            </motion.div>
-          )}
-        </AnimatePresence>
+            ) : (
+              <button
+                type="button"
+                onClick={() => go('/auth')}
+                className="inline-flex items-center gap-1.5 rounded-full border border-slate-300 bg-white px-3.5 py-2 text-sm font-semibold text-slate-700 transition hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
+              >
+                <UserCircle2 className="h-4 w-4" aria-hidden="true" />
+                <span className="hidden sm:inline">Sign In</span>
+              </button>
+            )}
+          </div>
+        </div>
       </nav>
     </header>
   );

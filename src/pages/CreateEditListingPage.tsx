@@ -30,7 +30,7 @@ export function CreateEditListingPage({
   initialType = 'lost',
   listingId,
 }: CreateEditListingPageProps) {
-  const { data, currentUser, navigate, createListing, updateListing, pushToast } = useApp();
+  const { data, currentUser, navigate, createListing, updateListing, quickDemoSignIn, pushToast } = useApp();
 
   const existing = useMemo(
     () => (mode === 'edit' && listingId ? data.listings.find((l) => l.id === listingId) : undefined),
@@ -75,13 +75,22 @@ export function CreateEditListingPage({
           <p className="mt-2 text-sm text-slate-600 dark:text-slate-400">
             A quick demo sign-in lets you edit listings, generate QR noticeboard posters, and review private claims.
           </p>
-          <button
-            type="button"
-            onClick={() => navigate(`/auth?next=${encodeURIComponent(nextUrl)}`)}
-            className="mt-6 w-full rounded-xl bg-indigo-600 px-5 py-3 text-sm font-bold text-white shadow-sm transition hover:bg-indigo-700"
-          >
-            Sign In / Try Demo Account
-          </button>
+          <div className="mt-6 space-y-2.5">
+            <button
+              type="button"
+              onClick={() => quickDemoSignIn('usr_alex')}
+              className="w-full rounded-xl bg-indigo-600 px-5 py-3 text-sm font-bold text-white shadow-sm transition hover:bg-indigo-700"
+            >
+              Continue as Alex R. (Student Demo)
+            </button>
+            <button
+              type="button"
+              onClick={() => navigate(`/auth?next=${encodeURIComponent(nextUrl)}`)}
+              className="w-full rounded-xl border border-slate-300 bg-white px-5 py-2.5 text-sm font-semibold text-slate-700 transition hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
+            >
+              Sign In / Create Account
+            </button>
+          </div>
         </div>
       </div>
     );

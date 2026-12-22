@@ -14,15 +14,13 @@ import {
 import { useApp } from '../context/AppContext';
 import { CategoryId } from '../types';
 import { CATEGORIES } from '../data/constants';
-import { isWithinDateRange } from '../utils/date';
 import { Hero3DScene } from '../components/hero/Hero3DScene';
-import { FilterBar } from '../components/listings/FilterBar';
 import { ListingCard } from '../components/listings/ListingCard';
 import { EmptyState } from '../components/ui/EmptyState';
 import { CategoryIcon } from '../components/ui/CategoryIcon';
 
 export function HomePage() {
-  const { publicListings, filters, setFilters, resetFilters, navigate, setCommandPaletteOpen } = useApp();
+  const { publicListings, filters, setFilters, resetFilters, navigate } = useApp();
 
   const stats = useMemo(() => {
     const active = publicListings.filter(
@@ -55,9 +53,6 @@ export function HomePage() {
       .filter((item) => {
         if (filters.type !== 'all' && item.type !== filters.type) return false;
         if (filters.category !== 'all' && item.category !== filters.category) return false;
-        if (filters.location !== 'all' && item.locationZone !== filters.location) return false;
-        if (filters.status !== 'all' && item.status !== filters.status) return false;
-        if (!isWithinDateRange(item.eventDate, filters.dateRange)) return false;
         if (q) {
           const hay = `${item.title} ${item.description} ${item.locationHint}`.toLowerCase();
           if (!hay.includes(q)) return false;
@@ -66,7 +61,7 @@ export function HomePage() {
       })
       .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime())
       .slice(0, 6);
-  }, [publicListings, filters]);
+  }, [publicListings, filters.type, filters.category, filters.query]);
 
   const handleHeroCategory = (category: CategoryId) => {
     setFilters((prev) => ({ ...prev, category }));
@@ -75,73 +70,65 @@ export function HomePage() {
 
   return (
     <div>
-      {/* Split Hero Section */}
+      {/* Clean, Calm Split Hero Section */}
       <section className="hero-mesh relative overflow-hidden border-b border-slate-200/70 dark:border-slate-800/80">
-        <div aria-hidden="true" className="dot-grid pointer-events-none absolute inset-0 opacity-50" />
-        <div className="relative mx-auto max-w-7xl px-4 pb-14 pt-10 sm:px-6 sm:pb-20 sm:pt-14 lg:px-8 lg:pt-16">
-          <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-12 lg:gap-8">
-            {/* Left Side: Headline, Subcopy, Unified Search Bar & CTAs */}
+        <div aria-hidden="true" className="dot-grid pointer-events-none absolute inset-0 opacity-45" />
+        <div className="relative mx-auto max-w-7xl px-4 pb-16 pt-10 sm:px-6 sm:pb-20 sm:pt-14 lg:px-8 lg:pt-16">
+          <div className="grid grid-cols-1 items-center gap-12 lg:grid-cols-12 lg:gap-10">
+            {/* Left Side: One clear headline, ONE search bar, two friendly buttons */}
             <motion.div
-              initial={{ opacity: 0, y: 16 }}
+              initial={{ opacity: 0, y: 14 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
+              transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
               className="lg:col-span-6"
             >
-              <div className="glass-card inline-flex items-center gap-2 rounded-full border border-indigo-200/90 px-3.5 py-1.5 text-xs font-semibold text-indigo-800 shadow-sm dark:border-indigo-800/70 dark:text-indigo-300">
-                <Sparkles className="h-3.5 w-3.5 text-indigo-600 dark:text-indigo-400" aria-hidden="true" />
-                Trusted Campus Lost &amp; Found Network
-              </div>
+              <span className="inline-flex items-center gap-2 rounded-full bg-indigo-50 px-3.5 py-1.5 text-xs font-semibold text-indigo-700 dark:bg-indigo-950/70 dark:text-indigo-300">
+                <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
+                Campus Lost &amp; Found
+              </span>
 
-              <h1 className="mt-5 font-display text-4xl font-extrabold leading-[1.07] tracking-tight text-slate-950 sm:text-5xl lg:text-[54px] dark:text-white">
-                Lost it on campus?{' '}
-                <span className="bg-gradient-to-r from-indigo-600 via-blue-600 to-emerald-600 bg-clip-text text-transparent dark:from-indigo-400 dark:via-sky-400 dark:to-emerald-400">
-                  Bring it back safely.
+              <h1 className="mt-5 font-display text-4xl font-extrabold leading-[1.08] tracking-tight text-slate-950 sm:text-5xl lg:text-[54px] dark:text-white">
+                Lost something?{' '}
+                <span className="bg-gradient-to-r from-indigo-600 to-emerald-600 bg-clip-text text-transparent dark:from-indigo-400 dark:to-emerald-400">
+                  We&apos;ll help you find it.
                 </span>
               </h1>
 
-              <p className="mt-4 max-w-xl text-base leading-relaxed text-slate-600 sm:text-lg dark:text-slate-300">
-                Report misplaced belongings, post found items, and verify ownership privately with a 4-digit return code—never exposing personal contact info.
+              <p className="mt-4 max-w-lg text-base leading-relaxed text-slate-600 sm:text-lg dark:text-slate-300">
+                Search items found around campus or post what you misplaced. Your personal contact info always stays private.
               </p>
 
-              {/* Unified Search Bar inside Left Hero Column */}
+              {/* ONE clean, big, friendly Search Bar */}
               <form
                 onSubmit={(e) => {
                   e.preventDefault();
                   navigate('/browse');
                 }}
-                className="mt-6 flex max-w-xl items-center gap-2 rounded-2xl border border-slate-300/90 bg-white/95 p-1.5 shadow-card backdrop-blur focus-within:border-indigo-500 focus-within:ring-2 focus-within:ring-indigo-500/20 dark:border-slate-700 dark:bg-slate-900/90"
+                className="mt-7 flex max-w-xl items-center gap-2 rounded-2xl border border-slate-300/90 bg-white p-2 shadow-card focus-within:border-indigo-500 focus-within:ring-4 focus-within:ring-indigo-500/15 dark:border-slate-700 dark:bg-slate-900"
               >
-                <Search className="ml-2.5 h-4.5 w-4.5 shrink-0 text-slate-400" aria-hidden="true" />
+                <Search className="ml-2.5 h-5 w-5 shrink-0 text-slate-400" aria-hidden="true" />
                 <input
                   type="search"
                   value={filters.query}
                   onChange={(e) => setFilters((prev) => ({ ...prev, query: e.target.value }))}
-                  placeholder="Search earbuds, keys, backpack, library..."
+                  placeholder="Try &ldquo;earbuds&rdquo;, &ldquo;keys&rdquo;, or &ldquo;library&rdquo;..."
                   aria-label="Search campus listings"
-                  className="w-full bg-transparent py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none dark:text-white"
+                  className="w-full bg-transparent py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none sm:text-base dark:text-white"
                 />
                 <button
-                  type="button"
-                  onClick={() => setCommandPaletteOpen(true)}
-                  className="hidden shrink-0 rounded-lg border border-slate-200 bg-slate-50 px-2 py-1 text-[10px] font-bold text-slate-500 sm:inline-block dark:border-slate-700 dark:bg-slate-800 dark:text-slate-400"
-                  title="Open quick search"
-                >
-                  ⌘K
-                </button>
-                <button
                   type="submit"
-                  className="shrink-0 rounded-xl bg-slate-950 px-4 py-2 text-xs font-bold text-white transition hover:bg-indigo-600 dark:bg-indigo-600 dark:hover:bg-indigo-500"
+                  className="shrink-0 rounded-xl bg-indigo-600 px-5 py-2.5 text-sm font-bold text-white shadow-sm transition hover:bg-indigo-700"
                 >
                   Search
                 </button>
               </form>
 
-              {/* Prominent CTAs */}
+              {/* Two clear, welcoming CTAs */}
               <div className="mt-5 flex flex-col gap-3 sm:flex-row sm:items-center">
                 <button
                   type="button"
                   onClick={() => navigate('/create?type=lost')}
-                  className="inline-flex items-center justify-center gap-2 rounded-2xl bg-lost-600 px-6 py-3.5 text-sm font-bold text-white shadow-lg shadow-lost-600/20 transition hover:-translate-y-0.5 hover:bg-lost-700"
+                  className="inline-flex items-center justify-center gap-2 rounded-2xl bg-lost-600 px-6 py-3.5 text-sm font-bold text-white shadow-md shadow-lost-600/20 transition hover:-translate-y-0.5 hover:bg-lost-700"
                 >
                   <Upload className="h-4.5 w-4.5" aria-hidden="true" />
                   Report a Lost Item
@@ -149,123 +136,143 @@ export function HomePage() {
                 <button
                   type="button"
                   onClick={() => navigate('/create?type=found')}
-                  className="inline-flex items-center justify-center gap-2 rounded-2xl bg-found-600 px-6 py-3.5 text-sm font-bold text-white shadow-lg shadow-found-600/20 transition hover:-translate-y-0.5 hover:bg-found-700"
+                  className="inline-flex items-center justify-center gap-2 rounded-2xl bg-found-600 px-6 py-3.5 text-sm font-bold text-white shadow-md shadow-found-600/20 transition hover:-translate-y-0.5 hover:bg-found-700"
                 >
                   <CheckCircle2 className="h-4.5 w-4.5" aria-hidden="true" />
                   I Found an Item
                 </button>
               </div>
+
+              {/* Subtle inline live stats instead of heavy extra boxes */}
+              <div className="mt-8 flex flex-wrap items-center gap-x-7 gap-y-3 border-t border-slate-200/80 pt-6 text-sm dark:border-slate-800">
+                <div className="flex items-center gap-2">
+                  <span className="font-display text-xl font-extrabold text-emerald-600 dark:text-emerald-400">
+                    {stats.reunited}
+                  </span>
+                  <span className="text-slate-600 dark:text-slate-400">reunited</span>
+                </div>
+                <div className="flex items-center gap-2">
+                  <span className="font-display text-xl font-extrabold text-indigo-600 dark:text-indigo-400">
+                    {stats.active}
+                  </span>
+                  <span className="text-slate-600 dark:text-slate-400">active now</span>
+                </div>
+                <div className="flex items-center gap-2">
+                  <Clock className="h-4 w-4 text-amber-500" aria-hidden="true" />
+                  <span className="font-display text-xl font-extrabold text-slate-900 dark:text-white">
+                    {stats.avgReturnLabel}
+                  </span>
+                  <span className="text-slate-600 dark:text-slate-400">avg return</span>
+                </div>
+              </div>
             </motion.div>
 
-            {/* Right Side: Interactive 3D Floating Showcase */}
+            {/* Right Side: Interactive 3D Floating Visual */}
             <motion.div
-              initial={{ opacity: 0, scale: 0.96 }}
+              initial={{ opacity: 0, scale: 0.97 }}
               animate={{ opacity: 1, scale: 1 }}
-              transition={{ duration: 0.55, delay: 0.08, ease: [0.16, 1, 0.3, 1] }}
+              transition={{ duration: 0.5, delay: 0.08, ease: [0.16, 1, 0.3, 1] }}
               className="lg:col-span-6"
             >
               <Hero3DScene onSelectCategory={handleHeroCategory} />
             </motion.div>
           </div>
+        </div>
+      </section>
 
-          {/* Crisp Live Campus Stats Strip */}
-          <div className="mt-12 grid grid-cols-1 gap-3 sm:grid-cols-3">
-            {[
-              {
-                label: 'Items Reunited',
-                value: stats.reunited,
-                sub: 'Verified safe desk returns',
-                icon: <CheckCircle2 className="h-5 w-5 text-emerald-600 dark:text-emerald-400" />,
-                tone: 'bg-emerald-50 dark:bg-emerald-950/50',
-              },
-              {
-                label: 'Active Listings',
-                value: stats.active,
-                sub: 'Open & pending claims right now',
-                icon: <Sparkles className="h-5 w-5 text-indigo-600 dark:text-indigo-400" />,
-                tone: 'bg-indigo-50 dark:bg-indigo-950/50',
-              },
-              {
-                label: 'Average Return Time',
-                value: stats.avgReturnLabel,
-                sub: 'Computed from demo return logs',
-                icon: <Clock className="h-5 w-5 text-amber-600 dark:text-amber-400" />,
-                tone: 'bg-amber-50 dark:bg-amber-950/50',
-              },
-            ].map((s) => (
-              <div
-                key={s.label}
-                className="glass-card flex items-center gap-4 rounded-2xl border border-slate-200/80 p-4 shadow-soft dark:border-slate-800"
+      {/* Browse by Category — clean scannable row */}
+      <section className="mx-auto max-w-7xl px-4 pt-12 sm:px-6 lg:px-8">
+        <div className="flex items-center gap-2 overflow-x-auto pb-2">
+          <button
+            type="button"
+            onClick={() => setFilters((prev) => ({ ...prev, category: 'all' }))}
+            className={`shrink-0 rounded-full px-4 py-2 text-xs font-semibold transition ${
+              filters.category === 'all'
+                ? 'bg-slate-950 text-white dark:bg-indigo-600'
+                : 'bg-white text-slate-700 shadow-sm ring-1 ring-slate-200 hover:bg-slate-50 dark:bg-slate-900 dark:text-slate-300 dark:ring-slate-800'
+            }`}
+          >
+            All items
+          </button>
+          {CATEGORIES.map((cat) => {
+            const active = filters.category === cat.id;
+            return (
+              <button
+                key={cat.id}
+                type="button"
+                onClick={() =>
+                  setFilters((prev) => ({
+                    ...prev,
+                    category: prev.category === cat.id ? 'all' : cat.id,
+                  }))
+                }
+                className={`inline-flex shrink-0 items-center gap-1.5 rounded-full px-4 py-2 text-xs font-semibold transition ${
+                  active
+                    ? 'bg-indigo-600 text-white shadow-sm'
+                    : 'bg-white text-slate-700 shadow-sm ring-1 ring-slate-200 hover:bg-slate-50 dark:bg-slate-900 dark:text-slate-300 dark:ring-slate-800'
+                }`}
               >
-                <span className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl ${s.tone}`}>
-                  {s.icon}
-                </span>
-                <div>
-                  <p className="font-display text-2xl font-extrabold text-slate-900 dark:text-white">
-                    {s.value}
-                  </p>
-                  <p className="text-xs font-bold text-slate-700 dark:text-slate-300">{s.label}</p>
-                  <p className="text-[11px] text-slate-500 dark:text-slate-400">{s.sub}</p>
-                </div>
-              </div>
-            ))}
-          </div>
+                <CategoryIcon category={cat.id} className="h-3.5 w-3.5" />
+                {cat.shortLabel}
+              </button>
+            );
+          })}
         </div>
       </section>
 
-      {/* Multi-Filter Controls */}
-      <section className="mx-auto max-w-7xl px-4 pt-10 sm:px-6 lg:px-8">
-        <FilterBar
-          filters={filters}
-          onChange={setFilters}
-          onReset={resetFilters}
-          totalResults={recentListings.length}
-          compact
-          onSubmitSearch={() => navigate('/browse')}
-        />
-
-        {/* Quick Category Pills */}
-        <div className="mt-5 flex flex-wrap items-center gap-2">
-          {CATEGORIES.map((cat) => (
-            <button
-              key={cat.id}
-              type="button"
-              onClick={() => handleHeroCategory(cat.id)}
-              className={`inline-flex items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-xs font-semibold transition hover:-translate-y-0.5 hover:shadow-sm ${cat.bg} ${cat.color} ${cat.border}`}
-            >
-              <CategoryIcon category={cat.id} className="h-3.5 w-3.5" />
-              {cat.shortLabel}
-            </button>
-          ))}
-        </div>
-      </section>
-
-      {/* Recent Listings Grid with Staggered Framer Motion Entrance */}
-      <section className="mx-auto max-w-7xl px-4 pt-10 sm:px-6 lg:px-8">
-        <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
+      {/* Recent Listings Grid — clean All / Lost / Found pills */}
+      <section className="mx-auto max-w-7xl px-4 pt-8 sm:px-6 lg:px-8">
+        <div className="mb-6 flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
           <div>
             <h2 className="font-display text-2xl font-extrabold tracking-tight text-slate-900 sm:text-3xl dark:text-white">
-              Recent Campus Listings
+              Recent items
             </h2>
-            <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">
-              Latest lost and found reports across campus zones.
+            <p className="mt-0.5 text-sm text-slate-500 dark:text-slate-400">
+              Tap any card to view details, matches, or submit a private claim.
             </p>
           </div>
-          <div className="flex flex-wrap gap-2">
-            <button
-              type="button"
-              onClick={() => navigate('/browse?view=map')}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-indigo-200 bg-indigo-50/70 px-4 py-2 text-sm font-semibold text-indigo-700 transition hover:bg-indigo-100 dark:border-indigo-800 dark:bg-indigo-950/60 dark:text-indigo-300 dark:hover:bg-indigo-900/70"
+
+          <div className="flex flex-wrap items-center gap-2.5">
+            <div
+              className="inline-flex rounded-full bg-slate-200/70 p-1 dark:bg-slate-800"
+              role="group"
+              aria-label="Filter recent items"
             >
-              <MapPin className="h-4 w-4" aria-hidden="true" />
-              Campus Map
-            </button>
+              {(
+                [
+                  { value: 'all', label: 'All' },
+                  { value: 'lost', label: 'Lost' },
+                  { value: 'found', label: 'Found' },
+                ] as const
+              ).map((t) => {
+                const active = filters.type === t.value;
+                return (
+                  <button
+                    key={t.value}
+                    type="button"
+                    onClick={() => setFilters((prev) => ({ ...prev, type: t.value }))}
+                    className={`rounded-full px-4 py-1.5 text-xs font-bold transition ${
+                      active
+                        ? t.value === 'lost'
+                          ? 'bg-lost-600 text-white shadow-sm'
+                          : t.value === 'found'
+                            ? 'bg-found-600 text-white shadow-sm'
+                            : 'bg-white text-slate-900 shadow-sm dark:bg-slate-950 dark:text-white'
+                        : 'text-slate-600 hover:text-slate-900 dark:text-slate-400'
+                    }`}
+                  >
+                    {t.label}
+                  </button>
+                );
+              })}
+            </div>
+
             <button
               type="button"
               onClick={() => navigate('/browse')}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-slate-300 bg-white px-4 py-2 text-sm font-semibold text-slate-700 transition hover:bg-slate-50 hover:text-indigo-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
+              className="inline-flex items-center gap-1 rounded-full px-3 py-1.5 text-sm font-semibold text-indigo-600 transition hover:bg-indigo-50 dark:text-indigo-400 dark:hover:bg-indigo-950/50"
             >
-              Browse all {publicListings.length}
+              See all
               <ArrowRight className="h-4 w-4" aria-hidden="true" />
             </button>
           </div>
@@ -276,10 +283,10 @@ export function HomePage() {
             {recentListings.map((listing, idx) => (
               <motion.div
                 key={listing.id}
-                initial={{ opacity: 0, y: 16 }}
+                initial={{ opacity: 0, y: 14 }}
                 whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, margin: '-40px' }}
-                transition={{ duration: 0.35, delay: Math.min(idx * 0.05, 0.25) }}
+                viewport={{ once: true, margin: '-30px' }}
+                transition={{ duration: 0.3, delay: Math.min(idx * 0.04, 0.2) }}
               >
                 <ListingCard listing={listing} />
               </motion.div>
@@ -287,97 +294,79 @@ export function HomePage() {
           </div>
         ) : (
           <EmptyState
-            title="No listings match your current filters"
-            description="Try widening your search terms, switching between Lost and Found, or clearing active filters."
-            actionLabel="Clear Filters"
+            title="No items match right now"
+            description="Try switching back to All items or clearing your search."
+            actionLabel="Show All Items"
             onAction={resetFilters}
-            secondaryLabel="Report a Lost Item"
+            secondaryLabel="Post an Item"
             onSecondary={() => navigate('/create?type=lost')}
           />
         )}
       </section>
 
-      {/* 3-Step How It Works */}
+      {/* Simple 3-Step How It Works */}
       <section className="mx-auto max-w-7xl px-4 pt-20 sm:px-6 lg:px-8">
         <div className="rounded-3xl border border-slate-200/80 bg-white p-8 shadow-soft sm:p-12 dark:border-slate-800 dark:bg-slate-900">
-          <div className="mx-auto max-w-2xl text-center">
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-indigo-50 px-3 py-1 text-xs font-bold uppercase tracking-wider text-indigo-700 dark:bg-indigo-950/70 dark:text-indigo-300">
-              How CampusFind Works
-            </span>
-            <h2 className="mt-3 font-display text-2xl font-extrabold tracking-tight text-slate-900 sm:text-3xl dark:text-white">
-              Three simple steps to a safe return
+          <div className="mx-auto max-w-xl text-center">
+            <h2 className="font-display text-2xl font-extrabold tracking-tight text-slate-900 sm:text-3xl dark:text-white">
+              How it works
             </h2>
             <p className="mt-2 text-sm text-slate-600 sm:text-base dark:text-slate-400">
-              Built around privacy, 4-digit code verification, and staffed public campus desks.
+              Simple, safe, and designed for busy students and staff.
             </p>
           </div>
 
-          <div className="mt-10 grid grid-cols-1 gap-6 md:grid-cols-3">
+          <div className="mt-10 grid grid-cols-1 gap-8 md:grid-cols-3">
             {[
               {
-                step: '01',
-                title: 'Post & Print QR Poster',
-                desc: 'Share an approximate zone, photos, and optional appreciation note—or print a privacy-safe QR flyer for campus boards.',
-                icon: <Search className="h-6 w-6" aria-hidden="true" />,
-                tone: 'from-indigo-600 to-blue-600',
+                step: '1',
+                title: 'Post in under a minute',
+                desc: 'Add a quick photo and approximate campus zone. No personal contact info is ever shown.',
+                icon: <Search className="h-5 w-5" aria-hidden="true" />,
+                tone: 'bg-indigo-100 text-indigo-700 dark:bg-indigo-950 dark:text-indigo-300',
               },
               {
-                step: '02',
-                title: 'Verify Privately',
-                desc: 'Smart Potential Matches flag similar opposite-type posts. Claimants answer your verification question strictly in private.',
-                icon: <Lock className="h-6 w-6" aria-hidden="true" />,
-                tone: 'from-blue-600 to-violet-600',
+                step: '2',
+                title: 'Answer one private question',
+                desc: 'Only the owner and claimant can read claim messages—keeping your belongings safe.',
+                icon: <Lock className="h-5 w-5" aria-hidden="true" />,
+                tone: 'bg-blue-100 text-blue-700 dark:bg-blue-950 dark:text-blue-300',
               },
               {
-                step: '03',
-                title: '4-Digit Safe Handoff',
-                desc: 'Accepting generates a private 4-digit Return Verification Code and checklist for staffed daytime campus desk meetups.',
-                icon: <ShieldCheck className="h-6 w-6" aria-hidden="true" />,
-                tone: 'from-emerald-600 to-teal-600',
+                step: '3',
+                title: 'Pick up at a campus desk',
+                desc: 'Confirm a private 4-digit code together at the Library, Student Union, or Security Desk.',
+                icon: <ShieldCheck className="h-5 w-5" aria-hidden="true" />,
+                tone: 'bg-emerald-100 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300',
               },
             ].map((item) => (
-              <div
-                key={item.step}
-                className="group relative rounded-2xl border border-slate-200/80 bg-slate-50/70 p-6 transition hover:-translate-y-1 hover:bg-white hover:shadow-card dark:border-slate-800 dark:bg-slate-800/40 dark:hover:bg-slate-800"
-              >
-                <div className="flex items-center justify-between">
-                  <div className={`flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br ${item.tone} text-white shadow-md`}>
-                    {item.icon}
-                  </div>
-                  <span className="font-display text-2xl font-extrabold text-slate-300 dark:text-slate-700">
-                    {item.step}
-                  </span>
+              <div key={item.step} className="text-center">
+                <div className={`mx-auto flex h-12 w-12 items-center justify-center rounded-2xl ${item.tone}`}>
+                  {item.icon}
                 </div>
-                <h3 className="mt-5 font-display text-lg font-bold text-slate-900 dark:text-white">
-                  {item.title}
+                <h3 className="mt-4 font-display text-base font-bold text-slate-900 dark:text-white">
+                  {item.step}. {item.title}
                 </h3>
-                <p className="mt-2 text-sm leading-relaxed text-slate-600 dark:text-slate-400">
+                <p className="mt-1.5 text-sm leading-relaxed text-slate-600 dark:text-slate-400">
                   {item.desc}
                 </p>
               </div>
             ))}
           </div>
 
-          <div className="mt-10 flex flex-col items-start justify-between gap-4 rounded-2xl bg-gradient-to-r from-slate-950 via-indigo-950 to-slate-900 p-6 text-white sm:flex-row sm:items-center sm:p-7">
-            <div className="flex items-start gap-3.5">
-              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-white/10 text-emerald-300">
-                <MapPin className="h-5 w-5" aria-hidden="true" />
-              </div>
-              <div>
-                <h3 className="font-display text-base font-bold sm:text-lg">
-                  Always exchange items at a staffed campus desk
-                </h3>
-                <p className="mt-0.5 text-sm text-indigo-100/90">
-                  Campus Security (24/7), Main Library Reception, and Student Union Information Desk.
-                </p>
-              </div>
+          <div className="mt-10 flex flex-col items-center justify-between gap-4 rounded-2xl bg-slate-950 p-6 text-white sm:flex-row dark:bg-indigo-950/60">
+            <div className="flex items-center gap-3 text-center sm:text-left">
+              <MapPin className="hidden h-5 w-5 shrink-0 text-emerald-400 sm:block" aria-hidden="true" />
+              <p className="text-sm text-slate-200">
+                <strong className="text-white">Prefer browsing by building?</strong> Open the interactive Campus Zone Map.
+              </p>
             </div>
             <button
               type="button"
-              onClick={() => navigate('/safety')}
-              className="shrink-0 rounded-xl bg-white px-4 py-2.5 text-sm font-bold text-slate-950 shadow-sm transition hover:bg-indigo-50"
+              onClick={() => navigate('/browse?view=map')}
+              className="shrink-0 rounded-full bg-white px-5 py-2.5 text-sm font-bold text-slate-950 transition hover:bg-indigo-50"
             >
-              Read Safety Guide
+              Open Campus Map
             </button>
           </div>
         </div>

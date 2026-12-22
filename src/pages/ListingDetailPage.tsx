@@ -309,6 +309,37 @@ export function ListingDetailPage({ id }: { id: string }) {
               </span>
             </div>
 
+            {/* Visual Status Progress Stepper */}
+            {listing.status !== 'Closed' && (
+              <div className="mt-5 flex items-center gap-2" aria-label="Listing progress">
+                {(['Open', 'Claim Pending', 'Returned'] as const).map((step, i) => {
+                  const stageIdx =
+                    listing.status === 'Returned' ? 2 : listing.status === 'Claim Pending' ? 1 : 0;
+                  const done = i <= stageIdx;
+                  return (
+                    <div key={step} className="flex flex-1 flex-col gap-1">
+                      <div
+                        className={`h-1.5 rounded-full transition-colors ${
+                          done
+                            ? stageIdx === 2
+                              ? 'bg-emerald-500'
+                              : 'bg-indigo-600 dark:bg-indigo-500'
+                            : 'bg-slate-200 dark:bg-slate-800'
+                        }`}
+                      />
+                      <span
+                        className={`text-[10px] font-semibold ${
+                          done ? 'text-slate-800 dark:text-slate-200' : 'text-slate-400 dark:text-slate-500'
+                        }`}
+                      >
+                        {step === 'Claim Pending' ? 'Verifying' : step}
+                      </span>
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+
             {/* Approximate Campus Location Card */}
             <div className="mt-5 rounded-2xl border border-slate-200 bg-slate-50/80 p-4 dark:border-slate-800 dark:bg-slate-800/50">
               <div className="flex items-start gap-3">
@@ -444,6 +475,10 @@ export function ListingDetailPage({ id }: { id: string }) {
                   Report Listing
                 </button>
               </div>
+
+              <p className="pt-1 text-center text-[11px] text-slate-500 dark:text-slate-400">
+                Email &amp; phone stay hidden · Answer 1 private question · Safe desk pickup
+              </p>
             </div>
 
             {listing.flaggedCount > 0 && (

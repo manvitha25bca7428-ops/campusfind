@@ -2,6 +2,7 @@ import { MotionConfig } from 'framer-motion';
 import { AppProvider, useApp } from './context/AppContext';
 import { Navbar } from './components/layout/Navbar';
 import { Footer } from './components/layout/Footer';
+import { MobileBottomNav } from './components/layout/MobileBottomNav';
 import { ToastContainer } from './components/ui/ToastContainer';
 import { CommandPalette } from './components/ui/CommandPalette';
 import { HomePage } from './pages/HomePage';
@@ -62,12 +63,13 @@ export function App() {
   return (
     <MotionConfig reducedMotion="user">
       <AppProvider>
-        <div className="flex min-h-screen flex-col bg-[#F7F8FC] text-slate-900 transition-colors duration-200 dark:bg-[#0B0F1A] dark:text-slate-100">
+        <div className="flex min-h-screen flex-col bg-[#F7F8FC] pb-16 text-slate-900 transition-colors duration-200 md:pb-0 dark:bg-[#0B0F1A] dark:text-slate-100">
           <Navbar />
           <main id="main-content" className="flex-1">
             <AppRoutes />
           </main>
           <Footer />
+          <MobileBottomNav />
           <ToastContainer />
           <CommandPalette />
         </div>
